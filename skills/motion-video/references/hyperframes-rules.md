@@ -103,12 +103,14 @@ Python f-string, double the backslashes and braces.
 
 ## Commands
 
+After `. ~/video-creation/env.sh` the pinned `hyperframes` binary is on PATH (do not use a bare `npx hyperframes`
+outside `video-project/`, it fetches the latest version):
 ```bash
-cd <video>/project
-npx hyperframes lint .
-npx hyperframes snapshot . -o ../snaps --at 1,5.2,12.8 --no-end --describe false
-npx hyperframes render . -o ../render.mp4 -f 30 --crf 18 --quiet
+cd output/<slug>/project
+hyperframes lint .
+hyperframes snapshot . -o ../snaps --at 1,5.2,12.8 --no-end --describe false
+hyperframes render . -o ../render.mp4 -f 30 --crf 18 --quiet
 ```
 
-Set `HYPERFRAMES_NO_TELEMETRY=1 DO_NOT_TRACK=1` in the environment if you prefer no telemetry.
+`env.sh` sets `HYPERFRAMES_NO_TELEMETRY=1 HYPERFRAMES_SKIP_SKILLS=1 DO_NOT_TRACK=1`.
 Snapshot the middle of every hero effect and look at the images before the full render.

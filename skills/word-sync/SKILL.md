@@ -5,7 +5,7 @@ description: Get word-level timings for a voice-over (Bangla, English or any Whi
 
 # Word sync
 
-Turn `voice.mp3` + `script.json` into `aligned.json`: every script word with a start and end time.
+Turn `voice/elevenlabs_full.mp3` + `script.json` into `voice/aligned.json`: every script word with a start and end time.
 The build then asks "when is the word X in line N spoken?" instead of guessing seconds.
 
 ## Requirements
@@ -16,25 +16,32 @@ The build then asks "when is the word X in line N spoken?" instead of guessing s
 
 ## Steps
 
-All scripts are in this skill's `scripts/` folder. Run them from the video folder.
+In a studio made by the `studio-setup` skill, one command does steps 1-3:
+```bash
+. ~/video-creation/env.sh && bash ~/video-creation/scripts/sync_voice.sh <slug> bn
+```
+It also joins per-line files (`voice/00_0.mp3`, `00_1.mp3` ...) into `elevenlabs_full.mp3` when the full file is missing.
+
+By hand: the scripts are in this skill's `scripts/` folder (copied to `<studio>/scripts/`). Run them from `output/<slug>/`
+with the studio's `.venv/bin/python` and `--models-dir <studio>/models/whisper`.
 
 1. **Transcribe** the whole voice file:
    ```bash
-   python scripts/transcribe.py voice/voice.mp3 voice/words.json --lang bn
+   python scripts/transcribe.py voice/elevenlabs_full.mp3 voice/words.json --lang bn
    ```
 2. **Repair** stretched words (any word longer than 1.4 s usually swallowed its neighbours):
    ```bash
-   python scripts/repair.py voice/voice.mp3 voice/words.json --lang bn
+   python scripts/repair.py voice/elevenlabs_full.mp3 voice/words.json --lang bn
    ```
 3. **Align** to the script and snap line starts to pauses:
    ```bash
-   python scripts/align.py script.json voice/words.json --voice voice/voice.mp3 -o voice/aligned.json
+   python scripts/align.py script.json voice/words.json --voice voice/elevenlabs_full.mp3 -o voice/aligned.json
    ```
    It prints words it could not hear. A few interpolated words are fine. Many in one line means
    the voice and the script differ: fix the script (or regenerate that line), not the times.
 4. **Inspect a range** when something is still off:
    ```bash
-   python scripts/transcribe_range.py voice/voice.mp3 /tmp/r.json 19.6 6
+   python scripts/transcribe_range.py voice/elevenlabs_full.mp3 /tmp/r.json 19.6 6
    ```
 
 ## Rules

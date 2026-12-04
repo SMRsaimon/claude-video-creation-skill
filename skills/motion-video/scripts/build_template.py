@@ -1,14 +1,14 @@
 """Build template: word-synced HyperFrames composition + audio mix for one vertical video.
 
-Copy to <studio>/videos/<name>/tools/build.py, then replace the SCENES section with your own scenes.
-Inputs (in <studio>/videos/<name>/):
-  voice/voice.mp3       the voice-over
+Copied to <studio>/output/<slug>/tools/build.py by new_video.sh; replace the SCENES section with your own scenes.
+Inputs (in <studio>/output/<slug>/):
+  voice/elevenlabs_full.mp3   the voice-over
   voice/aligned.json    from the word-sync skill (align.py)
 Outputs:
   project/              index.html + local gsap/three/katex/fonts, ready for `npx hyperframes render`
   audio/mix.m4a         voice + ducked music + level-matched sound effects, -14 LUFS
   timing.json           scene start/end times and TOTAL (use TOTAL for the final mux)
-Assets come from <studio>/assets (setup_studio.sh) or the MOTION_ASSETS environment variable.
+Assets come from <studio>/assets (studio-setup install.sh) or the MOTION_ASSETS environment variable.
 """
 import json
 import os
@@ -19,7 +19,7 @@ from pathlib import Path
 OUT = Path(__file__).resolve().parent.parent
 ASSETS = Path(os.environ.get("MOTION_ASSETS", OUT.parent.parent / "assets")).resolve()
 PROJ = OUT / "project"
-VOICE = OUT / "voice/voice.mp3"
+VOICE = OUT / "voice/elevenlabs_full.mp3"
 W, H, FPS = 1080, 1920, 30
 NAME = OUT.name
 USE_THREE, USE_KATEX = True, True
@@ -254,7 +254,7 @@ tl.seek(0);
 AUD = OUT / "audio"
 AUD.mkdir(exist_ok=True)
 SFX_DIR = ASSETS / "sfx"
-MUSIC = next(iter(sorted((ASSETS / "music").glob("*.wav"))), None) if (ASSETS / "music").exists() else None
+MUSIC = next((m for m in (OUT / "audio/music.wav", ASSETS / "music/music.wav") if m.exists()), None)
 
 
 def peak_db(f):

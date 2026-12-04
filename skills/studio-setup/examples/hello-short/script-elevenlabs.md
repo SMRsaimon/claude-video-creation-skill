@@ -13,7 +13,7 @@ Voice: any clear English voice from the ElevenLabs library · Model: Eleven v3 �
 
 Distinct effects: 4 · Once-only effects: none
 
-## Option A: whole script (save as voice/voice.mp3)
+## Option A: whole script (save as voice/elevenlabs_full.mp3)
 
 ```text
 [curious] Motion videos, without After Effects?

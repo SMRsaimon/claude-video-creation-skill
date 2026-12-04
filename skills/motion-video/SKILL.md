@@ -11,10 +11,12 @@ from a spoken word, so motion lands on the voice.
 
 ## Requirements
 
-- Node.js 22+, `ffmpeg`, Python 3.10+ with `faster-whisper` (for the `word-sync` skill).
-- Once per machine: `bash scripts/setup_studio.sh my-studio` installs pinned `hyperframes`, `gsap`,
-  `three`, `katex` and fonts, copies them into `my-studio/assets/`, and synthesises starter sound effects.
-- Each video lives in `my-studio/videos/<name>/`.
+- A studio made by the `studio-setup` skill (default `~/video-creation`): pinned HyperFrames, GSAP, Three.js,
+  KaTeX, fonts, sound effects, music, a Python venv with faster-whisper, and the helper scripts.
+  If it does not exist yet, run that skill first.
+- Every shell: `. ~/video-creation/env.sh && cd ~/video-creation`.
+- Each video lives in `output/<slug>/`, created with `bash scripts/new_video.sh <slug>`.
+- Step-by-step walkthrough with every command: [references/first-video.md](references/first-video.md).
 
 ## Pipeline
 
@@ -24,22 +26,22 @@ from a spoken word, so motion lands on the voice.
    In the same file write the **effect plan table**: line → time → hero effect → peak word → sound.
    Choose effects from [references/effects-playbook.md](references/effects-playbook.md).
    No table, no build. One hero effect per scene; 3-6 distinct effects per minute.
-3. **Voice.** The user generates the voice (ElevenLabs v3) and saves it as `voice/voice.mp3`.
+3. **Voice.** The user generates the voice (ElevenLabs v3) and saves it as `output/<slug>/voice/elevenlabs_full.mp3`.
    Never invent a voice file; wait for it.
-4. **Word timing.** Run the `word-sync` skill: `transcribe.py` → `repair.py` → `align.py` → `voice/aligned.json`.
-5. **Build.** Copy [scripts/build_template.py](scripts/build_template.py) to `tools/build.py` and replace
+4. **Word timing.** `bash scripts/sync_voice.sh <slug> bn` (the `word-sync` skill: transcribe → repair → align → `voice/aligned.json`).
+5. **Build.** `new_video.sh` copied [scripts/build_template.py](scripts/build_template.py) to `tools/build.py`; replace
    its SCENES section. Keep its helpers: `T(line, "word", nth)` for times, `fin/to/show/fout/pop/slap` for
    tweens, `sfx(name, t, peak_db, highpass)` for sounds, `pane(scene, html)` for scene layers.
    Times are always `T(...) ± a small offset`, never hard-coded seconds.
-   Run `python tools/build.py`: it writes `project/`, `audio/mix.m4a` and `timing.json`.
-6. **Lint and snapshot.** In `project/`: `npx hyperframes lint .` must show 0 errors. Then
-   `npx hyperframes snapshot . -o ../snaps --at <mid-point of every hero effect> --no-end --describe false`
+   Run `.venv/bin/python output/<slug>/tools/build.py`: it writes `project/`, `audio/mix.m4a` and `timing.json`.
+6. **Lint and snapshot.** In `output/<slug>/project/`: `hyperframes lint .` must show 0 errors. Then
+   `hyperframes snapshot . -o ../snaps --at <mid-point of every hero effect> --no-end --describe false`
    and **look at the contact sheet yourself**. Fix overlap, wrapped or clipped text, things shown at the
    wrong time, anything in the Shorts UI zone (bottom 400 px, right 120 px). Repeat until clean.
-7. **Render, mix, verify.** `bash scripts/render.sh videos/<name>` renders, muxes the mix, embeds frame 0
+7. **Render, mix, verify.** `bash scripts/render.sh output/<slug>` renders, muxes the mix, embeds frame 0
    as the cover thumbnail and runs `verify.py` (H.264, size, fps, AAC, duration, -14 LUFS).
    If only the audio changed, `SKIP_RENDER=1` re-muxes without rendering.
-8. **Report** the output path, duration, effects used, and the verify result.
+8. **YouTube text and report.** Write `youtube.txt` (3 titles, description, hashtags, tags) and report the output path, duration, effects used and the verify result.
 
 ## Hard rules
 
@@ -60,9 +62,13 @@ Three.js and KaTeX patterns) and [references/audio-mix.md](references/audio-mix.
 ## Folder layout
 
 ```
-my-studio/
-  assets/   vendor/ (gsap, three, katex)  fonts/  sfx/  music/
-  videos/<name>/
-    script.json  script-voice.md  voice/voice.mp3  voice/words.json  voice/aligned.json
-    tools/build.py  project/  audio/mix.m4a  snaps/  timing.json  render.mp4  <name>.mp4  thumbnail.jpg
+~/video-creation/
+  env.sh  MOTION_EFFECTS.md  EDITING_GUIDE.md  ELEVENLABS.md  FIRST_VIDEO.md
+  assets/   vendor/ (gsap, three, katex)  fonts/  sfx/  music/  backgrounds/  channel/
+  scripts/  new_video.sh  sync_voice.sh  render.sh  verify.py  build_template.py  make_music.py ...
+  video-project/  package.json + node_modules (hyperframes ...)     models/whisper/   .venv/
+  output/<slug>/
+    script.json  script-elevenlabs.md  youtube.txt
+    voice/elevenlabs_full.mp3  voice/words.json  voice/aligned.json
+    tools/build.py  project/  audio/mix.m4a  snaps/  timing.json  render.mp4  thumbnail.jpg  <slug>.mp4
 ```

@@ -14,6 +14,7 @@
       "source": "./",
       "strict": false,
       "skills": [
+        "./skills/studio-setup",
         "./skills/motion-video",
         "./skills/voice-script",
         "./skills/word-sync",
