@@ -1,0 +1,24 @@
+{
+  "name": "claude-video-creation-skill",
+  "owner": {
+    "name": "SMRsaimon"
+  },
+  "metadata": {
+    "description": "Motion-video skills: word-synced HyperFrames + GSAP + Three.js + KaTeX videos from a voice-over",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "motion-video-skills",
+      "description": "Plan, script, voice, word-sync, build, render and verify advanced motion videos with code",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/motion-video",
+        "./skills/voice-script",
+        "./skills/word-sync",
+        "./skills/reference-analysis"
+      ]
+    }
+  ]
+}
